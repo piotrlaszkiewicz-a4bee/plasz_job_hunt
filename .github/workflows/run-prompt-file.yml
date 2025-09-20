@@ -155,7 +155,7 @@ jobs:
           head -c 200 "${{ env.OUTPUT_FILE }}" || echo "No output to preview"
       
       - name: Upload Results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: prompt-file-results-${{ github.run_id }}
           path: |
