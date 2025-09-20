@@ -1,0 +1,164 @@
+name: Run Prompt from File
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt_file_path:
+        description: 'Path to prompt file in repository (e.g., prompts/tailor-cv.md)'
+        required: true
+      include_all_files:
+        description: 'Include all repository files in context'
+        type: boolean
+        default: true
+      output_format:
+        description: 'Output format'
+        type: choice
+        options:
+          - 'text'
+          - 'json'
+        default: 'text'
+      additional_context:
+        description: 'Additional context or instructions (optional)'
+        required: false
+        default: ''
+
+jobs:
+  run-prompt-file:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install Gemini CLI
+        run: |
+          npm install -g @google/gemini-cli || npm install -g gemini-cli || echo "Trying alternative installation..."
+          if ! command -v gemini &> /dev/null; then
+            echo "Installing via curl..."
+            curl -sSL https://gemini-cli.dev/install.sh | bash || echo "Curl installation failed"
+          fi
+          gemini --version || echo "Gemini CLI installation failed"
+        
+      - name: Validate Prompt File
+        run: |
+          if [ ! -f "${{ inputs.prompt_file_path }}" ]; then
+            echo "❌ Prompt file not found: ${{ inputs.prompt_file_path }}"
+            echo "Available prompt files:"
+            find . -name "*.md" -path "./prompts/*" | head -20 || echo "No prompt files found"
+            exit 1
+          fi
+          
+          echo "✅ Prompt file validated: ${{ inputs.prompt_file_path }}"
+          echo "File size: $(wc -c < "${{ inputs.prompt_file_path }}") bytes"
+          echo "First few lines:"
+          head -5 "${{ inputs.prompt_file_path }}"
+      
+      - name: Create Output Directory
+        run: |
+          mkdir -p outputs/prompt-results
+          echo "Created output directory: outputs/prompt-results"
+      
+      - name: Execute Prompt from File
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== Executing Prompt from File ==="
+          echo "Prompt file: ${{ inputs.prompt_file_path }}"
+          echo "Include all files: ${{ inputs.include_all_files }}"
+          echo "Output format: ${{ inputs.output_format }}"
+          
+          # Create timestamp for unique filenames
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          PROMPT_NAME=$(basename "${{ inputs.prompt_file_path }}" .md)
+          
+          # Read the prompt file content
+          PROMPT_CONTENT=$(cat "${{ inputs.prompt_file_path }}")
+          
+          # Add additional context if provided
+          if [ -n "${{ inputs.additional_context }}" ]; then
+            FULL_PROMPT="$PROMPT_CONTENT\n\nAdditional Context:\n${{ inputs.additional_context }}"
+          else
+            FULL_PROMPT="$PROMPT_CONTENT"
+          fi
+          
+          echo "Executing Gemini CLI..."
+          
+          # Build command with conditional flags
+          CMD="gemini -p \"$FULL_PROMPT\" -y"
+          
+          if [ "${{ inputs.include_all_files }}" = "true" ]; then
+            CMD="$CMD -a"
+          fi
+          
+          if [ "${{ inputs.output_format }}" = "json" ]; then
+            CMD="$CMD --output-format json"
+          fi
+          
+          # Execute and save result
+          OUTPUT_FILE="outputs/prompt-results/${PROMPT_NAME}-result-${TIMESTAMP}.txt"
+          
+          echo "Running command: $CMD"
+          eval "$CMD" > "$OUTPUT_FILE" || {
+            echo "❌ Gemini CLI execution failed"
+            echo "This might be due to rate limits or API issues"
+            echo "Partial output saved to: $OUTPUT_FILE"
+            exit 1
+          }
+          
+          echo "✅ Prompt executed successfully"
+          echo "Output saved to: $OUTPUT_FILE"
+          
+          # Set environment variables for next steps
+          echo "OUTPUT_FILE=$OUTPUT_FILE" >> $GITHUB_ENV
+          echo "PROMPT_NAME=$PROMPT_NAME" >> $GITHUB_ENV
+          echo "TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+        
+      - name: Create Summary
+        run: |
+          SUMMARY_FILE="outputs/prompt-results/${{ env.PROMPT_NAME }}-summary-${{ env.TIMESTAMP }}.md"
+          
+          cat > "$SUMMARY_FILE" << EOF
+          # Prompt Execution Summary
+          
+          **Date**: $(date)
+          **Prompt File**: ${{ inputs.prompt_file_path }}
+          **Output Format**: ${{ inputs.output_format }}
+          **Include All Files**: ${{ inputs.include_all_files }}
+          **GitHub Run**: ${{ github.run_id }}
+          
+          ## Additional Context
+          ${{ inputs.additional_context }}
+          
+          ## Files Generated
+          - Result: ${{ env.OUTPUT_FILE }}
+          - This Summary: $SUMMARY_FILE
+          
+          ## Prompt File Content (First 500 chars)
+          \`\`\`
+          $(head -c 500 "${{ inputs.prompt_file_path }}")
+          \`\`\`
+          
+          ---
+          *Generated automatically by Gemini CLI GitHub Action*
+          EOF
+          
+          echo "📊 Summary created: $SUMMARY_FILE"
+          echo "SUMMARY_FILE=$SUMMARY_FILE" >> $GITHUB_ENV
+          
+          # Show result preview
+          echo "=== Result Preview (First 200 chars) ==="
+          head -c 200 "${{ env.OUTPUT_FILE }}" || echo "No output to preview"
+      
+      - name: Upload Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: prompt-file-results-${{ github.run_id }}
+          path: |
+            outputs/prompt-results/
+            ${{ env.OUTPUT_FILE }}
+            ${{ env.SUMMARY_FILE }}

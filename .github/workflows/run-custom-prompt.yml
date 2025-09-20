@@ -1,0 +1,217 @@
+name: Run Custom Prompt
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_prompt:
+        description: 'Your custom prompt'
+        required: true
+        type: string
+      include_all_files:
+        description: 'Include all repository files in context'
+        type: boolean
+        default: false
+      output_format:
+        description: 'Output format'
+        type: choice
+        options:
+          - 'text'
+          - 'json'
+        default: 'text'
+      model:
+        description: 'Gemini model to use'
+        type: choice
+        options:
+          - 'gemini-2.5-pro'
+          - 'gemini-1.5-flash'
+          - 'gemini-1.5-pro'
+        default: 'gemini-2.5-pro'
+      enable_tools:
+        description: 'Enable file operations and tools (yolo mode)'
+        type: boolean
+        default: true
+      rate_limit_delay:
+        description: 'Delay in seconds to handle rate limits'
+        type: number
+        default: 0
+
+jobs:
+  run-custom-prompt:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install Gemini CLI
+        run: |
+          npm install -g @google/gemini-cli || npm install -g gemini-cli || echo "Trying alternative installation..."
+          if ! command -v gemini &> /dev/null; then
+            echo "Installing via curl..."
+            curl -sSL https://gemini-cli.dev/install.sh | bash || echo "Curl installation failed"
+          fi
+          gemini --version || echo "Gemini CLI installation failed"
+      
+      - name: Validate Inputs
+        run: |
+          echo "=== Input Validation ==="
+          echo "Custom prompt length: $(echo '${{ inputs.custom_prompt }}' | wc -c) characters"
+          echo "Include all files: ${{ inputs.include_all_files }}"
+          echo "Output format: ${{ inputs.output_format }}"
+          echo "Model: ${{ inputs.model }}"
+          echo "Enable tools: ${{ inputs.enable_tools }}"
+          echo "Rate limit delay: ${{ inputs.rate_limit_delay }} seconds"
+          
+          if [ -z "${{ inputs.custom_prompt }}" ]; then
+            echo "❌ Custom prompt cannot be empty"
+            exit 1
+          fi
+          
+          echo "✅ Inputs validated"
+      
+      - name: Create Output Directory
+        run: |
+          mkdir -p outputs/custom-prompts
+          echo "Created output directory: outputs/custom-prompts"
+      
+      - name: Apply Rate Limit Delay
+        if: ${{ inputs.rate_limit_delay > 0 }}
+        run: |
+          echo "⏳ Applying rate limit delay: ${{ inputs.rate_limit_delay }} seconds"
+          sleep ${{ inputs.rate_limit_delay }}
+      
+      - name: Execute Custom Prompt
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== Executing Custom Prompt ==="
+          
+          # Create timestamp for unique filenames
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          
+          # Create a safe filename from prompt (first 50 chars, alphanumeric only)
+          PROMPT_PREVIEW=$(echo '${{ inputs.custom_prompt }}' | head -c 50 | sed 's/[^a-zA-Z0-9]/_/g')
+          
+          echo "Executing Gemini CLI with custom prompt..."
+          
+          # Build command with conditional flags
+          CMD="gemini -p '${{ inputs.custom_prompt }}' -m '${{ inputs.model }}'"
+          
+          if [ "${{ inputs.enable_tools }}" = "true" ]; then
+            CMD="$CMD -y"
+          fi
+          
+          if [ "${{ inputs.include_all_files }}" = "true" ]; then
+            CMD="$CMD -a"
+          fi
+          
+          if [ "${{ inputs.output_format }}" = "json" ]; then
+            CMD="$CMD --output-format json"
+          fi
+          
+          # Execute and save result
+          OUTPUT_FILE="outputs/custom-prompts/custom-${PROMPT_PREVIEW}-${TIMESTAMP}.txt"
+          
+          echo "Running command: $CMD"
+          eval "$CMD" > "$OUTPUT_FILE" || {
+            echo "❌ Gemini CLI execution failed"
+            echo "This might be due to rate limits or API issues"
+            echo "Partial output saved to: $OUTPUT_FILE"
+            
+            # Save error info
+            echo "Error occurred at: $(date)" >> "$OUTPUT_FILE"
+            echo "Command that failed: $CMD" >> "$OUTPUT_FILE"
+            exit 1
+          }
+          
+          echo "✅ Custom prompt executed successfully"
+          echo "Output saved to: $OUTPUT_FILE"
+          
+          # Set environment variables for next steps
+          echo "OUTPUT_FILE=$OUTPUT_FILE" >> $GITHUB_ENV
+          echo "PROMPT_PREVIEW=$PROMPT_PREVIEW" >> $GITHUB_ENV
+          echo "TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+        
+      - name: Analyze Output
+        run: |
+          echo "=== Output Analysis ==="
+          OUTPUT_SIZE=$(wc -c < "${{ env.OUTPUT_FILE }}")
+          OUTPUT_LINES=$(wc -l < "${{ env.OUTPUT_FILE }}")
+          
+          echo "Output file size: $OUTPUT_SIZE bytes"
+          echo "Output lines: $OUTPUT_LINES"
+          
+          # Check if output looks like JSON
+          if [ "${{ inputs.output_format }}" = "json" ]; then
+            if command -v jq &> /dev/null; then
+              if jq . "${{ env.OUTPUT_FILE }}" > /dev/null 2>&1; then
+                echo "✅ Valid JSON output detected"
+                echo "JSON_VALID=true" >> $GITHUB_ENV
+              else
+                echo "⚠️ Output format was JSON but content is not valid JSON"
+                echo "JSON_VALID=false" >> $GITHUB_ENV
+              fi
+            else
+              echo "⚠️ jq not available for JSON validation"
+              echo "JSON_VALID=unknown" >> $GITHUB_ENV
+            fi
+          fi
+        
+      - name: Create Summary
+        run: |
+          SUMMARY_FILE="outputs/custom-prompts/summary-${{ env.PROMPT_PREVIEW }}-${{ env.TIMESTAMP }}.md"
+          
+          cat > "$SUMMARY_FILE" << EOF
+          # Custom Prompt Execution Summary
+          
+          **Date**: $(date)
+          **Model Used**: ${{ inputs.model }}
+          **Output Format**: ${{ inputs.output_format }}
+          **Include All Files**: ${{ inputs.include_all_files }}
+          **Tools Enabled**: ${{ inputs.enable_tools }}
+          **Rate Limit Delay**: ${{ inputs.rate_limit_delay }}s
+          **GitHub Run**: ${{ github.run_id }}
+          
+          ## Prompt
+          \`\`\`
+          ${{ inputs.custom_prompt }}
+          \`\`\`
+          
+          ## Output Statistics
+          - File size: $(wc -c < "${{ env.OUTPUT_FILE }}") bytes
+          - Lines: $(wc -l < "${{ env.OUTPUT_FILE }}")
+          - JSON valid: ${{ env.JSON_VALID }}
+          
+          ## Files Generated
+          - Result: ${{ env.OUTPUT_FILE }}
+          - This Summary: $SUMMARY_FILE
+          
+          ## Output Preview (First 500 characters)
+          \`\`\`
+          $(head -c 500 "${{ env.OUTPUT_FILE }}")
+          \`\`\`
+          
+          ---
+          *Generated automatically by Gemini CLI GitHub Action*
+          EOF
+          
+          echo "📊 Summary created: $SUMMARY_FILE"
+          echo "SUMMARY_FILE=$SUMMARY_FILE" >> $GITHUB_ENV
+          
+          # Show result preview in logs
+          echo "=== Result Preview (First 300 chars) ==="
+          head -c 300 "${{ env.OUTPUT_FILE }}" || echo "No output to preview"
+      
+      - name: Upload Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: custom-prompt-results-${{ github.run_id }}
+          path: |
+            outputs/custom-prompts/
+            ${{ env.OUTPUT_FILE }}
+            ${{ env.SUMMARY_FILE }}

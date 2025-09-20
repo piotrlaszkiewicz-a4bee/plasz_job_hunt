@@ -1,0 +1,231 @@
+name: POC - Gemini File Capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_prompt:
+        description: 'Prompt that might create files'
+        required: false
+        default: 'Create a simple Python script called hello.py that prints "Hello from Gemini!" and save it to a file'
+      enable_file_operations:
+        description: 'Enable file operations (yolo mode)'
+        type: boolean
+        default: true
+      include_all_files:
+        description: 'Include all repository files in context'
+        type: boolean
+        default: false
+
+jobs:
+  gemini-file-capture:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Gemini CLI
+        run: |
+          echo "=== Installing Gemini CLI ==="
+          npm install -g @google/gemini-cli
+          gemini --version
+          echo "✅ Gemini CLI installed successfully"
+      
+      - name: Setup Output Directory
+        run: |
+          echo "=== Setting up output directories ==="
+          mkdir -p .gemini-outputs
+          mkdir -p outputs/artifacts
+          
+          # Create a baseline snapshot of current files
+          echo "Creating baseline file list..."
+          find . -type f -not -path "./.git/*" -not -path "./node_modules/*" > .gemini-outputs/files-before.txt
+          
+          echo "Baseline files count: $(wc -l < .gemini-outputs/files-before.txt)"
+          echo "✅ Output directories ready"
+      
+      - name: Execute Gemini with File Operations
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== Executing Gemini CLI ==="
+          echo "Prompt: ${{ inputs.test_prompt }}"
+          echo "Enable file operations: ${{ inputs.enable_file_operations }}"
+          echo "Include all files: ${{ inputs.include_all_files }}"
+          
+          # Build command with conditional flags
+          CMD="gemini -p '${{ inputs.test_prompt }}'"
+          
+          if [ "${{ inputs.enable_file_operations }}" = "true" ]; then
+            CMD="$CMD -y"
+            echo "🔧 File operations enabled (yolo mode)"
+          fi
+          
+          if [ "${{ inputs.include_all_files }}" = "true" ]; then
+            CMD="$CMD -a"
+            echo "📁 All files included in context"
+          fi
+          
+          echo "Executing command: $CMD"
+          echo ""
+          
+          # Execute and capture output
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          OUTPUT_FILE=".gemini-outputs/gemini-output-${TIMESTAMP}.txt"
+          
+          if eval "$CMD" > "$OUTPUT_FILE" 2>&1; then
+            echo "✅ Gemini CLI executed successfully"
+          else
+            EXIT_CODE=$?
+            echo "⚠️ Gemini CLI finished with exit code: $EXIT_CODE"
+            echo "Output saved for analysis"
+          fi
+          
+          echo "TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+          echo "OUTPUT_FILE=$OUTPUT_FILE" >> $GITHUB_ENV
+      
+      - name: Detect Created Files
+        run: |
+          echo "=== Detecting files created by Gemini ==="
+          
+          # Create current file list
+          find . -type f -not -path "./.git/*" -not -path "./node_modules/*" > .gemini-outputs/files-after.txt
+          
+          # Find new files
+          comm -13 <(sort .gemini-outputs/files-before.txt) <(sort .gemini-outputs/files-after.txt) > .gemini-outputs/new-files.txt
+          
+          NEW_FILES_COUNT=$(wc -l < .gemini-outputs/new-files.txt)
+          echo "Files created by Gemini: $NEW_FILES_COUNT"
+          
+          if [ $NEW_FILES_COUNT -gt 0 ]; then
+            echo "📄 New files detected:"
+            cat .gemini-outputs/new-files.txt | while read file; do
+              echo "  - $file"
+              # Copy new files to artifacts directory with safe names
+              SAFE_NAME=$(echo "$file" | sed 's/[^a-zA-Z0-9._-]/_/g' | sed 's/^[._]//')
+              cp "$file" "outputs/artifacts/$SAFE_NAME" 2>/dev/null || echo "    (Could not copy $file)"
+            done
+          else
+            echo "ℹ️ No new files were created"
+          fi
+          
+          echo "NEW_FILES_COUNT=$NEW_FILES_COUNT" >> $GITHUB_ENV
+      
+      - name: Analyze File Changes
+        run: |
+          echo "=== Analyzing file changes ==="
+          
+          # Check for modified files (excluding our tracking files)
+          MODIFIED_FILES=0
+          
+          if [ -f .gemini-outputs/files-before.txt ] && [ -f .gemini-outputs/files-after.txt ]; then
+            # Look for files that might have been modified
+            while read file; do
+              if [ -f "$file" ] && [ "$file" != ".gemini-outputs/files-before.txt" ] && [ "$file" != ".gemini-outputs/files-after.txt" ]; then
+                # Check if file was modified recently (within last 5 minutes)
+                if [ $(find "$file" -mmin -5 2>/dev/null | wc -l) -gt 0 ]; then
+                  echo "📝 Recently modified: $file"
+                  MODIFIED_FILES=$((MODIFIED_FILES + 1))
+                  
+                  # Copy modified files to artifacts
+                  SAFE_NAME="modified_$(echo "$file" | sed 's/[^a-zA-Z0-9._-]/_/g' | sed 's/^[._]//')"
+                  cp "$file" "outputs/artifacts/$SAFE_NAME" 2>/dev/null || echo "    (Could not copy $file)"
+                fi
+              fi
+            done < .gemini-outputs/files-before.txt
+          fi
+          
+          echo "Recently modified files: $MODIFIED_FILES"
+          echo "MODIFIED_FILES=$MODIFIED_FILES" >> $GITHUB_ENV
+      
+      - name: Create Summary Report
+        run: |
+          echo "=== Creating summary report ==="
+          
+          SUMMARY_FILE=".gemini-outputs/execution-summary-${{ env.TIMESTAMP }}.md"
+          
+          cat > "$SUMMARY_FILE" << EOF
+          # Gemini File Capture POC - Execution Summary
+          
+          **Date**: $(date)
+          **GitHub Run**: ${{ github.run_id }}
+          **Timestamp**: ${{ env.TIMESTAMP }}
+          
+          ## Input Parameters
+          - **Prompt**: "${{ inputs.test_prompt }}"
+          - **File Operations Enabled**: ${{ inputs.enable_file_operations }}
+          - **Include All Files**: ${{ inputs.include_all_files }}
+          
+          ## Results
+          - **New Files Created**: ${{ env.NEW_FILES_COUNT }}
+          - **Files Modified**: ${{ env.MODIFIED_FILES }}
+          - **Gemini Output**: ${{ env.OUTPUT_FILE }}
+          
+          ## Files Created by Gemini
+          EOF
+          
+          if [ ${{ env.NEW_FILES_COUNT }} -gt 0 ]; then
+            echo "\`\`\`" >> "$SUMMARY_FILE"
+            cat .gemini-outputs/new-files.txt >> "$SUMMARY_FILE"
+            echo "\`\`\`" >> "$SUMMARY_FILE"
+          else
+            echo "*No new files were created*" >> "$SUMMARY_FILE"
+          fi
+          
+          cat >> "$SUMMARY_FILE" << EOF
+          
+          ## Gemini CLI Output Preview
+          \`\`\`
+          $(head -50 "${{ env.OUTPUT_FILE }}" 2>/dev/null || echo "No output available")
+          \`\`\`
+          
+          ## Directory Structure After Execution
+          \`\`\`
+          $(find . -type f -not -path "./.git/*" -not -path "./node_modules/*" | head -20)
+          \`\`\`
+          
+          ---
+          *Generated by POC Gemini File Capture Workflow*
+          EOF
+          
+          echo "📊 Summary report created: $SUMMARY_FILE"
+          echo "SUMMARY_FILE=$SUMMARY_FILE" >> $GITHUB_ENV
+          
+          # Copy summary to artifacts
+          cp "$SUMMARY_FILE" "outputs/artifacts/"
+      
+      - name: List All Artifacts
+        run: |
+          echo "=== Final artifact listing ==="
+          echo "Contents of outputs/artifacts/:"
+          ls -la outputs/artifacts/ || echo "No artifacts directory"
+          
+          echo ""
+          echo "Contents of .gemini-outputs/:"
+          ls -la .gemini-outputs/ || echo "No .gemini-outputs directory"
+          
+          echo ""
+          echo "Total artifacts to upload:"
+          find outputs/artifacts/ -type f 2>/dev/null | wc -l || echo "0"
+      
+      - name: Upload Gemini Outputs
+        uses: actions/upload-artifact@v3
+        with:
+          name: gemini-outputs-${{ github.run_id }}
+          path: |
+            .gemini-outputs/
+            outputs/artifacts/
+          retention-days: 30
+      
+      - name: Upload Individual Files (if any created)
+        if: env.NEW_FILES_COUNT > 0
+        uses: actions/upload-artifact@v3
+        with:
+          name: gemini-created-files-${{ github.run_id }}
+          path: outputs/artifacts/
+          retention-days: 30
