@@ -1,0 +1,390 @@
+{
+  "topic": "java-fundamentals",
+  "totalQuestions": 25,
+  "difficulty": {
+    "easy": 10,
+    "medium": 10,
+    "hard": 5
+  },
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the main difference between JDK, JRE, and JVM?",
+      "type": "multiple-choice",
+      "options": [
+        "JDK contains JRE, JRE contains JVM - JDK is for development, JRE for running programs",
+        "JVM contains JRE, JRE contains JDK - JVM executes bytecode",
+        "All three are the same thing with different names",
+        "JDK and JRE are the same, JVM is different"
+      ],
+      "correct": 0,
+      "explanation": "JDK (Java Development Kit) includes development tools + JRE. JRE (Java Runtime Environment) includes JVM + core libraries to run Java programs. JVM (Java Virtual Machine) is the runtime that executes bytecode.",
+      "difficulty": "easy",
+      "category": "fundamentals",
+      "references": [
+        "https://www.baeldung.com/jvm-vs-jre-vs-jdk",
+        "https://docs.oracle.com/javase/tutorial/"
+      ]
+    },
+    {
+      "id": 2,
+      "question": "Which statement about Java's platform independence is correct?",
+      "type": "multiple-choice", 
+      "options": [
+        "Java is 100% platform independent including the JVM",
+        "Java bytecode is platform independent, but JVM is platform specific",
+        "Java source code runs directly on any platform",
+        "Only Java applications are platform independent, not the language"
+      ],
+      "correct": 1,
+      "explanation": "Java achieves 'Write Once, Run Anywhere' because Java bytecode (.class files) is platform independent. However, the JVM itself is platform-specific - different JVMs exist for Windows, Linux, macOS, etc.",
+      "difficulty": "easy",
+      "category": "fundamentals",
+      "references": [
+        "https://www.geeksforgeeks.org/java-platform-independent/",
+        "https://docs.oracle.com/javase/specs/"
+      ]
+    },
+    {
+      "id": 3,
+      "question": "What happens with this Integer comparison? Integer a = 100; Integer b = 100; System.out.println(a == b);",
+      "type": "multiple-choice",
+      "options": [
+        "Prints false - creates two different Integer objects",
+        "Prints true - Integer caching for values -128 to 127",
+        "Compilation error - cannot use == with Integer objects", 
+        "Prints true - autoboxing always creates same reference"
+      ],
+      "correct": 1,
+      "explanation": "Integer objects are cached for values from -128 to 127 (by default). So Integer.valueOf(100) returns the same cached object, making a == b true. For values outside this range, new objects are created.",
+      "difficulty": "medium",
+      "category": "data-types",
+      "references": [
+        "https://www.baeldung.com/java-integer-cache",
+        "https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html#valueOf-int-"
+      ]
+    },
+    {
+      "id": 4,
+      "question": "Which memory area stores local variables and method call information?",
+      "type": "multiple-choice",
+      "options": [
+        "Heap memory",
+        "Method area (Metaspace)",
+        "Stack memory", 
+        "PC (Program Counter) register"
+      ],
+      "correct": 2,
+      "explanation": "Stack memory stores local variables, partial results, and method call information. Each thread has its own stack. Heap stores objects and instance variables, Method area stores class-level data.",
+      "difficulty": "easy",
+      "category": "memory-management",
+      "references": [
+        "https://www.baeldung.com/java-stack-heap",
+        "https://docs.oracle.com/javase/specs/jvms/se11/html/jvms-2.html"
+      ]
+    }    {
+      "id": 10,
+      "question": "What is the purpose of the 'final' keyword when applied to a variable?",
+      "type": "multiple-choice", 
+      "options": [
+        "Makes the variable thread-safe",
+        "Prevents the variable from being reassigned after initialization",
+        "Makes the variable static automatically",
+        "Allows the variable to be accessed from other packages"
+      ],
+      "correct": 1,
+      "explanation": "final variables can only be assigned once. For objects, the reference is final but object content can still be modified: final List<String> list = new ArrayList<>(); list.add(\"item\"); // OK, list = new ArrayList<>(); // Error",
+      "difficulty": "easy",
+      "category": "keywords",
+      "references": [
+        "https://www.baeldung.com/java-final",
+        "https://docs.oracle.com/javase/tutorial/java/IandI/final.html"
+      ]
+    },
+    {
+      "id": 11,
+      "question": "What will be the output? int[] arr = new int[5]; System.out.println(arr[0]);",
+      "type": "code-output",
+      "options": [
+        "null",
+        "0",
+        "Compilation error",
+        "Random value"
+      ],
+      "correct": 1,
+      "explanation": "Arrays are initialized with default values: numeric types = 0, boolean = false, object references = null. So arr[0] prints 0.",
+      "difficulty": "easy",
+      "category": "arrays",
+      "references": [
+        "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html",
+        "https://www.baeldung.com/java-arrays-guide"
+      ]
+    },
+    {
+      "id": 12,
+      "question": "Which statement about garbage collection is FALSE?",
+      "type": "multiple-choice",
+      "options": [
+        "System.gc() guarantees immediate garbage collection",
+        "Objects become eligible for GC when no references point to them",
+        "Garbage collection is automatic in Java",
+        "finalize() method is called before object destruction (deprecated)"
+      ],
+      "correct": 0,
+      "explanation": "System.gc() is only a suggestion to the JVM, not a guarantee. The JVM decides when and if to run garbage collection. Never rely on System.gc() in production code.",
+      "difficulty": "medium",
+      "category": "garbage-collection",
+      "references": [
+        "https://www.baeldung.com/java-gc-overhead-limit-exceeded",
+        "https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#gc--"
+      ]
+    },
+    {
+      "id": 13,
+      "question": "What is autoboxing in Java?",
+      "type": "multiple-choice",
+      "options": [
+        "Automatically organizing code into packages",
+        "Converting primitive types to wrapper objects automatically",
+        "Creating object constructors automatically",
+        "Automatic memory management for objects"
+      ],
+      "correct": 1,
+      "explanation": "Autoboxing converts primitives to wrapper objects (int → Integer), unboxing does the reverse (Integer → int). Example: List<Integer> list = new ArrayList<>(); list.add(5); // autoboxing int → Integer",
+      "difficulty": "easy",
+      "category": "data-types",
+      "references": [
+        "https://www.baeldung.com/java-wrapper-classes",
+        "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html"
+      ]
+    },
+    {
+      "id": 14,
+      "question": "Which of these will cause a compilation error?",
+      "type": "multiple-choice",
+      "options": [
+        "float f = 3.14f;",
+        "double d = 3.14;",
+        "float f = 3.14;",
+        "long l = 123L;"
+      ],
+      "correct": 2,
+      "explanation": "3.14 is a double literal by default. To assign to float, you need explicit cast: float f = (float)3.14; or use f suffix: float f = 3.14f;",
+      "difficulty": "medium",
+      "category": "data-types",
+      "references": [
+        "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html",
+        "https://www.baeldung.com/java-primitives"
+      ]
+    },
+    {
+      "id": 15,
+      "question": "What is the correct way to compare two String objects for content equality?",
+      "type": "multiple-choice",
+      "options": [
+        "str1 == str2",
+        "str1.equals(str2)",
+        "str1.compare(str2)",
+        "Objects.equals(str1, str2)"
+      ],
+      "correct": 1,
+      "explanation": "Use equals() for content comparison. == compares references. Objects.equals() is null-safe but equals() is the standard approach: if(str1 != null && str1.equals(str2))",
+      "difficulty": "easy",
+      "category": "strings",
+      "references": [
+        "https://www.baeldung.com/java-compare-strings",
+        "https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#equals-java.lang.Object-"
+      ]
+    },
+    {
+      "id": 16,
+      "question": "Which memory area is shared among all threads in a JVM?",
+      "type": "multiple-choice",
+      "options": [
+        "Stack memory",
+        "PC (Program Counter) register",
+        "Heap memory",
+        "Native method stack"
+      ],
+      "correct": 2,
+      "explanation": "Heap memory is shared among all threads - this is where objects are stored. Each thread has its own stack, PC register, and native method stack.",
+      "difficulty": "medium",
+      "category": "memory-management",
+      "references": [
+        "https://www.baeldung.com/java-stack-heap",
+        "https://docs.oracle.com/javase/specs/jvms/se11/html/jvms-2.html"
+      ]
+    },
+    {
+      "id": 17,
+      "question": "What happens when you try to access a private field from outside its class?",
+      "type": "multiple-choice",
+      "options": [
+        "Returns null value",
+        "Compilation error",
+        "Runtime exception",
+        "Returns default value"
+      ],
+      "correct": 1,
+      "explanation": "private members are not accessible from outside the class. This is checked at compile time, resulting in a compilation error: 'field has private access'",
+      "difficulty": "easy",
+      "category": "access-modifiers",
+      "references": [
+        "https://www.baeldung.com/java-access-modifiers",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html"
+      ]
+    },
+    {
+      "id": 18,
+      "question": "Which is true about method overloading in Java?",
+      "type": "multiple-choice",
+      "options": [
+        "Methods must have different return types",
+        "Methods must have different parameter lists (type, number, or order)",
+        "Methods must have different access modifiers",
+        "Methods must be in different classes"
+      ],
+      "correct": 1,
+      "explanation": "Method overloading requires different parameter lists (different types, number, or order). Return type and access modifiers can be same or different. Example: add(int, int) and add(double, double)",
+      "difficulty": "medium",
+      "category": "methods",
+      "references": [
+        "https://www.baeldung.com/java-method-overload-override",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+      ]
+    },
+    {
+      "id": 19,
+      "question": "What is the size of 'int' data type in Java?",
+      "type": "multiple-choice",
+      "options": [
+        "16 bits",
+        "32 bits",
+        "64 bits",
+        "Platform dependent"
+      ],
+      "correct": 1,
+      "explanation": "int is always 32 bits (4 bytes) in Java, regardless of platform. This is part of Java's platform independence - primitive sizes are fixed across all platforms.",
+      "difficulty": "easy",
+      "category": "data-types",
+      "references": [
+        "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html",
+        "https://docs.oracle.com/javase/specs/jls/se11/html/jls-4.html#jls-4.2"
+      ]
+    },
+    {
+      "id": 20,
+      "question": "What will happen? Integer a = null; int b = a;",
+      "type": "code-output",
+      "options": [
+        "b becomes 0",
+        "b becomes null",
+        "NullPointerException at runtime",
+        "Compilation error"
+      ],
+      "correct": 2,
+      "explanation": "Unboxing a null Integer wrapper throws NullPointerException at runtime. Auto-unboxing calls intValue() on null reference. Always null-check before unboxing: if(a != null) int b = a;",
+      "difficulty": "medium",
+      "category": "data-types",
+      "references": [
+        "https://www.baeldung.com/java-wrapper-classes",
+        "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html"
+      ]
+    },
+    {
+      "id": 21,
+      "question": "Which statement about static variables is TRUE?",
+      "type": "multiple-choice",
+      "options": [
+        "Each object has its own copy of static variables",
+        "Static variables are stored in stack memory",
+        "Static variables are shared among all instances of a class",
+        "Static variables cannot be accessed without creating an object"
+      ],
+      "correct": 2,
+      "explanation": "Static variables belong to the class, not instances. All objects share the same static variable. They're stored in method area (metaspace) and can be accessed using ClassName.variableName without creating objects.",
+      "difficulty": "easy",
+      "category": "static",
+      "references": [
+        "https://www.baeldung.com/java-static",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/classvars.html"
+      ]
+    },
+    {
+      "id": 22,
+      "question": "When does a static block execute?",
+      "type": "multiple-choice",
+      "options": [
+        "When the first object is created",
+        "When the class is first loaded by JVM",
+        "Every time a method is called",
+        "When main method starts"
+      ],
+      "correct": 1,
+      "explanation": "Static blocks execute when the class is first loaded by JVM, before any object creation or static method calls. They execute in the order they appear in the code.",
+      "difficulty": "medium",
+      "category": "static",
+      "references": [
+        "https://www.baeldung.com/java-static",
+        "https://docs.oracle.com/javase/specs/jls/se11/html/jls-12.html#jls-12.4"
+      ]
+    },
+    {
+      "id": 23,
+      "question": "What is the default value of a boolean variable in Java?",
+      "type": "multiple-choice",
+      "options": [
+        "true",
+        "false",
+        "0",
+        "null"
+      ],
+      "correct": 1,
+      "explanation": "boolean variables default to false. Instance and static boolean fields are automatically initialized to false. Local boolean variables must be explicitly initialized before use.",
+      "difficulty": "easy",
+      "category": "data-types",
+      "references": [
+        "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html",
+        "https://docs.oracle.com/javase/specs/jls/se11/html/jls-4.html#jls-4.12.5"
+      ]
+    },
+    {
+      "id": 24,
+      "question": "Which garbage collector is designed for low-latency applications?",
+      "type": "multiple-choice",
+      "options": [
+        "Serial GC",
+        "Parallel GC", 
+        "G1 GC",
+        "CMS GC (deprecated)"
+      ],
+      "correct": 2,
+      "explanation": "G1 GC (Garbage First) is designed for applications requiring low latency with large heaps. It aims for predictable pause times. ZGC and Shenandoah (Java 11+) offer even lower latency.",
+      "difficulty": "hard",
+      "category": "garbage-collection",
+      "references": [
+        "https://www.baeldung.com/jvm-garbage-collectors",
+        "https://docs.oracle.com/javase/9/gctuning/garbage-first-garbage-collector.htm"
+      ]
+    },
+    {
+      "id": 25,
+      "question": "What is the purpose of the 'this' keyword in Java?",
+      "type": "multiple-choice",
+      "options": [
+        "Refers to the parent class",
+        "Refers to the current object instance",
+        "Creates a new object",
+        "Refers to static methods"
+      ],
+      "correct": 1,
+      "explanation": "'this' refers to the current object instance. Used to: 1) Distinguish between instance and parameter variables, 2) Call other constructors in same class, 3) Pass current object to other methods.",
+      "difficulty": "easy", 
+      "category": "keywords",
+      "references": [
+        "https://www.baeldung.com/java-this",
+        "https://docs.oracle.com/javase/tutorial/java/javaOO/thiskey.html"
+      ]
+    }
+  ]
+}

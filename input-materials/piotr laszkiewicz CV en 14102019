@@ -1,0 +1,109 @@
+Curriculum vitae
+
+
+Name
+Piotr Laszkiewicz
+Phone 
++48 501 517 684
+E-mail
+piotr.laszkiewicz@gmail.com
+LinkedIn
+https://pl.linkedin.com/pub/piotr-laszkiewicz/15/3ab/129
+
+Profile
+I am an IT Developer with 17 years of experience in implementing IT solutions for large companies – taking active part in all project phases from analysis, design and development to testing and maintenance. I worked with many platforms, frameworks and programming languages, of which most recent are: Java, J2EE, SQL, ILOG JRules, JSF, JSP, Chordiant. Occasionally I played other roles on different projects – i.e. Business Analyst, Development Team Lead, and Architect.
+I like to work with IT and business people on tasks that require significant amount of logical thinking – for example design and development of complex integration scenarios between systems in the enterprise.
+
+Education
+1996 – 2003
+Master of Science in IT, Engineer
+Warsaw University of Technology, Poland, Applied IT.
+
+Languages	
+Polish
+ Mother tongue
+English
+ Fluent
+Russian
+ Good
+German
+Basic
+
+Skills
+Technical skills
+ from recent to less recent: Java, J2EE, Hibernate, REST services, SQL, IBM ILOG JRules (WODM), JSF, JSP, JavaScript, Chordiant, batch and shell, VB, Perl, PeopleSoft and PeopleCode, C/C++
+Soft skills
+many years of working experience on complex IT projects for big companies (e.g. ING Bank Śląski, TPSA),
+ability and experience in working with clients – both business and IT - stakeholders, analysts and developers, 
+strong skills in teamwork and leading a team of people,
+logical thinking
+
+Professional experience
+06.2016- till now
+
+
+
+
+
+
+
+
+
+11.2002 – 05.2016
+
+Solution Developer,
+Business Analyst
+Solution Architect,
+Team Lead,
+Support Team,
+Stabilization Team,
+Tester
+
+
+
+
+
+
+
+
+FIS / Clear2Pay Poland, Java Developer / dev team lead
+Since June 2016 I work for FIS / Clear2Pay Poland as Java developer / development team lead. Currently I lead small team of developers responsible for implementing enhancements and fixing bugs in CBIS product – which is a customizable middleware component integrating a payment hub or order management system to one or more core banking systems and general ledger systems via a set of REST web services. CBIS is used in production by several big banks worldwide.
+
+IBM Poland, IT Specialist / Consultant
+
+ING Orange Express project 02.2011 – 01.2015
+This project was an implementation of new Credit Management System for ING Bank Śląski (polish bank, member of ING Group, serving ~4 million customers) - a complex solution supporting credit management processes from presenting sales offers up to credit fulfillment and maintenance. The solution was based on existing Front-End system, screens and processes were developed using J2EE and Chordiant framework, and the decision engine and decision services in IBM ILOG JRules (WODM).
+On this project I played several roles:
+As Solution Developer I was responsible for both developing the decision services and rules in IBM ILOG JRules as well as developing processes, screens and integration code in Chordiant framework in the FrontEnd system.
+As Business Analyst I was responsible for the analysis of decision services required for the new solution - risk assessment, exclusion criteria, credit offer generator, advisor activities, income calculations etc. Finally, we designed and developed more than 30 decision services of various complexity - from hundreds of rules to few rules per service.
+As Solution Architect I designed and wrote parts of the winning RFP for this project.
+
+ING Chordiant project 02.2007- 01.2011 – this project was Chordiant CRM implementation for ING Bank Śląski. I worked on that project as Solution Developer with great use of Java, JSP, HTML, JavaScript and Chordiant tools to extend the existing software and develop new business functionalities.
+
+ProPHET project 08.2006-02.2007 – this was an internal IBM project to extend a reporting tool for project managers around North East Europe. On that project I was working as a Support Team Member for project managers using the application. I was also responsible for generating reports from the application and managing the mailing process to the application users.
+
+Polcard project 06.2006-08.2006 – this project was about migration of Polcard systems to AIX system and IBM servers. I was responsible for migrating and adjusting the admin scripts supporting Polcard systems from Windows to AIX, which meant redevelopment of those scripts. I was working as Technical Developer using batch and shell scripting languages, VB, Perl, SQL.
+
+TPSA PeopleSoft CRM project 11.2002-04.2006 – this project was about the PeopleSoft CRM implementation in the leading polish Telco company TPSA. It was the largest implementation of PeopleSoft CRM in Europe. The project team was large (about 120 people with IBM regular employees, IBM subcontractors, client team members, external supplier’s experts) and had significant impact on external suppliers and customers - CRM system with 4000 end users serving 10 million TP S.A. customers. It also had a complicated integration scenario, affecting core business processes.
+On TPSA CRM project I played several roles:
+Integration Development Team Lead 03.2005-04.2006
+After working 1 year as integration developer I became integration team lead. I managed that team (5 to 10 people) through 3 successful releases of TPSA PeopleSoft CRM implementation including new integration scenarios for synchronous, asynchronous and batch interfaces.
+
+Integration Developer 01.2004-03.2005
+My tasks included analysis & design & construction of new integration functionalities as well as unit tests and test support. Among others I developed new integration between CRM and network division system for handling faults & complaints, and I redeveloped existing integration for synchronous queries and orders according to object-oriented design standards.
+
+Stabilization Team Member 08.2003-01.2004
+I supported the CRM super-users in local stabilization teams in various locations in Poland during the country roll-out of TPSA PeopleSoft CRM. I also managed the problems reported by network division in central stabilization team in Warsaw.
+
+Tester 11.2002-08.2003
+With other team members I successfully tested major releases introducing new complex integration scenarios including integration with the billing system and network resources management system. I was planning and executing system & integration tests and supported the client during UAT tests.
+
+
+12.1999 – 04.2000
+C/C++ developer
+ABAK sp. z o. o., C/C++ developer
+During my studies I was working for nearly half a year as a C/C++ developer for “ABAK sp. z o. o.”, provider of software supporting monitoring facilities. I was responsible for current adjustments and modifications of the existing code, as well as tracking and fixing found bugs.
+
+
+
+

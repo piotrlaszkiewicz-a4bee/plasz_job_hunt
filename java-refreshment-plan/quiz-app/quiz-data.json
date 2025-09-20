@@ -1,0 +1,108 @@
+{
+  "java-fundamentals": {
+    "topic": "java-fundamentals", 
+    "totalQuestions": 25,
+    "difficulty": {
+      "easy": 10,
+      "medium": 10,
+      "hard": 5
+    },
+    "questions": [
+      {
+        "id": 1,
+        "question": "What is the main difference between JDK, JRE, and JVM?",
+        "type": "multiple-choice",
+        "options": [
+          "JDK contains JRE, JRE contains JVM - JDK is for development, JRE for running programs",
+          "JVM contains JRE, JRE contains JDK - JVM executes bytecode",
+          "All three are the same thing with different names",
+          "JDK and JRE are the same, JVM is different"
+        ],
+        "correct": 0,
+        "explanation": "JDK (Java Development Kit) includes development tools + JRE. JRE (Java Runtime Environment) includes JVM + core libraries to run Java programs. JVM (Java Virtual Machine) is the runtime that executes bytecode.",
+        "difficulty": "easy",
+        "category": "fundamentals",
+        "references": [
+          "https://www.baeldung.com/jvm-vs-jre-vs-jdk",
+          "https://docs.oracle.com/javase/tutorial/"
+        ]
+      },
+      {
+        "id": 2,
+        "question": "Which statement about Java's platform independence is correct?",
+        "type": "multiple-choice", 
+        "options": [
+          "Java is 100% platform independent including the JVM",
+          "Java bytecode is platform independent, but JVM is platform specific",
+          "Java source code runs directly on any platform",
+          "Only Java applications are platform independent, not the language"
+        ],
+        "correct": 1,
+        "explanation": "Java achieves 'Write Once, Run Anywhere' because Java bytecode (.class files) is platform independent. However, the JVM itself is platform-specific - different JVMs exist for Windows, Linux, macOS, etc.",
+        "difficulty": "easy",
+        "category": "fundamentals",
+        "references": [
+          "https://www.geeksforgeeks.org/java-platform-independent/",
+          "https://docs.oracle.com/javase/specs/"
+        ]
+      },
+      {
+        "id": 3,
+        "question": "What happens with this Integer comparison? Integer a = 100; Integer b = 100; System.out.println(a == b);",
+        "type": "multiple-choice",
+        "options": [
+          "Prints false - creates two different Integer objects",
+          "Prints true - Integer caching for values -128 to 127",
+          "Compilation error - cannot use == with Integer objects", 
+          "Prints true - autoboxing always creates same reference"
+        ],
+        "correct": 1,
+        "explanation": "Integer objects are cached for values from -128 to 127 (by default). So Integer.valueOf(100) returns the same cached object, making a == b true. For values outside this range, new objects are created.",
+        "difficulty": "medium",
+        "category": "data-types",
+        "references": [
+          "https://www.baeldung.com/java-integer-cache",
+          "https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html#valueOf-int-"
+        ]
+      },
+      {
+        "id": 4,
+        "question": "Which memory area stores local variables and method call information?",
+        "type": "multiple-choice",
+        "options": [
+          "Heap memory",
+          "Method area (Metaspace)",
+          "Stack memory", 
+          "PC (Program Counter) register"
+        ],
+        "correct": 2,
+        "explanation": "Stack memory stores local variables, partial results, and method call information. Each thread has its own stack. Heap stores objects and instance variables, Method area stores class-level data.",
+        "difficulty": "easy",
+        "category": "memory-management",
+        "references": [
+          "https://www.baeldung.com/java-stack-heap",
+          "https://docs.oracle.com/javase/specs/jvms/se11/html/jvms-2.html"
+        ]
+      },
+      {
+        "id": 5,
+        "question": "What is the output of: String s1 = \"Hello\"; String s2 = new String(\"Hello\"); System.out.println(s1 == s2);",
+        "type": "code-output",
+        "options": [
+          "true",
+          "false",
+          "Compilation error",
+          "Runtime exception"
+        ],
+        "correct": 1,
+        "explanation": "s1 refers to string in the string pool, s2 creates a new String object in heap memory. == compares references, not content. Use equals() for content comparison.",
+        "difficulty": "easy",
+        "category": "strings",
+        "references": [
+          "https://www.baeldung.com/java-string-pool",
+          "https://docs.oracle.com/javase/tutorial/java/data/strings.html"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+A4BEE (A4 Business Engineering) project
+2019 - 2025
+Company logo
+Associated with Merck KGaA
+
+Senior Java Backend Developer, Technical Team Lead & AI-Enhanced Development Specialist
+
+Initially engaged as a Java backend developer working on introducing new features for the integration of homemade SCADA (Supervisory Control and Data Acquisition) system with external DCS (Distributed Control System). This involved developing robust integration solutions using modern Java 17 and Spring Boot framework, incorporating Lombok and MapStruct to enhance code efficiency and readability.
+
+Later promoted to team lead of a small, specialized team of developers dedicated to various POCs (Proof of Concepts) and technical explorations for the enterprise architects of Merck. The team was responsible for looking into different strategic initiatives across the enterprise and exploring technical paths while assessing the viability of those solutions.
+
+Recently, evolved into leveraging cutting-edge AI tools and methodologies to accelerate development processes and enhance technical solutions:
+
+AI-Enhanced Development & Prompt Engineering:
+• Extensively utilized Cursor AI and Claude Code with Claude Desktop using MCP servers
+• Developed sophisticated, complex prompts to govern day-to-day development processes
+• Applied advanced prompt engineering techniques to guide design, development, architecture, and technical propositions
+• Used LLMs to implement multiple technical explorations and working solutions across different frameworks
+• Implemented features in TypeScript and Python, significantly expanding proficiency in Python development
+• Leveraged AI tools to accelerate learning and implementation of new technologies and frameworks
+
+Modern Technology Stack & Skills Development:
+• Advanced Java Development: Extensive work with Java 17, leveraging modern language features and performance improvements
+• Spring Boot Ecosystem: Comprehensive implementation using Spring Boot framework with professional-grade configurations
+• Code Enhancement Tools: Proficient use of Lombok for reducing boilerplate code and MapStruct for efficient object mapping
+• Multi-Language Proficiency: Significant expansion in TypeScript for frontend/backend development and Python for AI-assisted development and automation
+• AI-Driven Learning: Leveraged AI tools to accelerate acquisition of new programming languages and frameworks
+
+Key Technical Achievements:
+• Developed Generic Simulator Framework for laboratory systems using AI-assisted development, including:
+  - Introduction of GitHub workflows for CI/CD automation
+  - Dockerization of the complete solution for containerized deployment
+  - Comprehensive code analysis and systematic refactoring proposals
+  - Implementation of systematic code refactoring strategies
+• Created architecture decision helper tool leveraging LLM capabilities
+• Implemented numerous mini-projects and hobby solutions using AI-guided development
+• Delivered TypeScript-based backend development for A4BEE Cube systems
+• Successfully implemented License Manager feature for production use, utilizing custom-made prompts to guide the entire development lifecycle from requirements analysis to working solution
+
+Development Process Innovation:
+• Applied LLMs and custom prompts to guide complete project lifecycle: requirements analysis → architectural propositions → stakeholder discussions → technical design → test-driven development → production implementation
+• Demonstrated ability to leverage AI tools for complex enterprise-grade feature development
+• Pioneered AI-assisted development methodologies within the organization
+
+Traditional Key Responsibilities:
+• Leading technical proof of concept development to demonstrate solution viability for strategic enterprise initiatives
+• Serving as supporting architect to enterprise architects in technical decision-making processes
+• Presenting technical findings and recommendations to key stakeholders
+• Receiving and incorporating stakeholder feedback to refine technical approaches
+• Managing and mentoring a team of developers focused on innovative technical exploration
+• Collaborating closely with enterprise architecture teams to align technical solutions with business strategy
+
+The role required strong technical leadership, excellent communication skills for stakeholder presentations, advanced prompt engineering capabilities, and the ability to quickly assess and validate the technical feasibility of complex enterprise solutions while leveraging modern AI development tools. Successfully delivered multiple POCs and production features that informed critical strategic technology decisions at Merck.

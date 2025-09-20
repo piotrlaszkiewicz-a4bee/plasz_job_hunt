@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Interview Preparation - Quiz App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>☕ Java Interview Quiz</h1>
+            <p>Master Java fundamentals with interactive practice</p>
+        </header>
+
+        <!-- Topic Selection Screen -->
+        <div id="topic-selection" class="screen active">
+            <div class="topic-grid">
+                <div class="topic-card" data-topic="java-fundamentals">
+                    <h3>Java Fundamentals</h3>
+                    <p>JVM, Memory Management, Data Types</p>
+                    <span class="difficulty">⭐⭐⭐⭐⭐</span>
+                    <span class="question-count">25 questions</span>
+                </div>
+                
+                <div class="topic-card" data-topic="oop-concepts">
+                    <h3>OOP Concepts</h3>
+                    <p>Inheritance, Polymorphism, Encapsulation</p>
+                    <span class="difficulty">⭐⭐⭐⭐⭐</span>
+                    <span class="question-count">Coming Soon</span>
+                </div>
+                
+                <div class="topic-card" data-topic="collections">
+                    <h3>Collections Framework</h3>
+                    <p>List, Set, Map, Performance Analysis</p>
+                    <span class="difficulty">⭐⭐⭐⭐⭐</span>
+                    <span class="question-count">Coming Soon</span>
+                </div>
+                
+                <div class="topic-card" data-topic="multithreading">
+                    <h3>Multithreading</h3>
+                    <p>Concurrency, Synchronization, Locks</p>
+                    <span class="difficulty">⭐⭐⭐⭐⭐</span>
+                    <span class="question-count">Coming Soon</span>
+                </div>
+                
+                <div class="topic-card all-topics" data-topic="all">
+                    <h3>🎯 All Topics Mixed</h3>
+                    <p>Comprehensive practice across all areas</p>
+                    <span class="difficulty">⭐⭐⭐⭐⭐</span>
+                    <span class="question-count">25+ questions</span>
+                </div>
+            </div>
+            
+            <div class="quiz-modes">
+                <h3>Select Quiz Mode:</h3>
+                <div class="mode-buttons">
+                    <button class="mode-btn active" data-mode="study">
+                        📚 Study Mode
+                        <small>See answers immediately</small>
+                    </button>
+                    <button class="mode-btn" data-mode="test">
+                        🎯 Test Mode  
+                        <small>See results at the end</small>
+                    </button>
+                    <button class="mode-btn" data-mode="timed">
+                        ⏱️ Timed Mode
+                        <small>90 seconds per question</small>
+                    </button>
+                </div>
+            </div>
+            
+            <button id="start-quiz" class="start-btn" disabled>Start Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-text">Question 1 of 25</span>
+                </div>
+                
+                <div class="quiz-controls">
+                    <button id="bookmark-btn" class="control-btn">🔖 Bookmark</button>
+                    <div class="timer" style="display: none;">
+                        <span id="time-remaining">01:30</span>
+                    </div>
+                    <button id="quit-quiz" class="control-btn danger">❌ Quit</button>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-header">
+                    <span class="question-category">Category</span>
+                    <span class="question-difficulty">⭐ Easy</span>
+                </div>
+                
+                <div class="question-text">
+                    <p id="current-question">Question text will appear here...</p>
+                </div>
+                
+                <div class="options-container">
+                    <div class="option" data-option="0">
+                        <span class="option-letter">A</span>
+                        <span class="option-text">Option A text</span>
+                    </div>
+                    <div class="option" data-option="1">
+                        <span class="option-letter">B</span>
+                        <span class="option-text">Option B text</span>
+                    </div>
+                    <div class="option" data-option="2">
+                        <span class="option-letter">C</span>
+                        <span class="option-text">Option C text</span>
+                    </div>
+                    <div class="option" data-option="3">
+                        <span class="option-letter">D</span>
+                        <span class="option-text">Option D text</span>
+                    </div>
+                </div>
+                
+                <div class="explanation-container" style="display: none;">
+                    <div class="explanation">
+                        <h4>💡 Explanation:</h4>
+                        <p id="explanation-text">Detailed explanation will appear here...</p>
+                        <div class="references">
+                            <h5>📚 Learn more:</h5>
+                            <ul id="reference-links"></ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-navigation">
+                    <button id="prev-question" class="nav-btn" disabled>← Previous</button>
+                    <button id="next-question" class="nav-btn">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <div class="results-header">
+                <h2>🎉 Quiz Complete!</h2>
+                <div class="score-display">
+                    <div class="score-circle">
+                        <span id="final-score">0%</span>
+                    </div>
+                    <p id="score-message">Great job!</p>
+                </div>
+            </div>
+            
+            <div class="results-breakdown">
+                <div class="stat-card">
+                    <h3 id="correct-count">0</h3>
+                    <p>Correct</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="incorrect-count">0</h3>
+                    <p>Incorrect</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="time-taken">0:00</h3>
+                    <p>Time Taken</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="accuracy-rate">0%</h3>
+                    <p>Accuracy</p>
+                </div>
+            </div>
+            
+            <div class="category-breakdown">
+                <h3>📊 Performance by Category</h3>
+                <div id="category-stats"></div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="review-incorrect" class="action-btn">📝 Review Incorrect</button>
+                <button id="retake-quiz" class="action-btn">🔄 Retake Quiz</button>
+                <button id="new-topic" class="action-btn primary">📚 Try New Topic</button>
+            </div>
+        </div>
+
+        <!-- Review Screen -->
+        <div id="review-screen" class="screen">
+            <div class="review-header">
+                <h2>📝 Review Incorrect Answers</h2>
+                <p>Study the questions you got wrong</p>
+            </div>
+            
+            <div id="review-questions">
+                <!-- Review questions will be dynamically inserted here -->
+            </div>
+            
+            <button id="finish-review" class="action-btn primary">✅ Finish Review</button>
+        </div>
+    </div>
+
+    <script src="quiz-app.js"></script>
+</body>
+</html>
